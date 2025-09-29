@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 // @access  Public
 export const register = async (req, res) => {
   try {
+    console.log('Registration request body:', req.body);
     const { name, email, password, role, department, phone } = req.body;
 
     // Check if user already exists
@@ -45,6 +46,25 @@ export const register = async (req, res) => {
 
   } catch (error) {
     console.error('Register error:', error);
+    
+    // Handle validation errors
+    if (error.name === 'ValidationError') {
+      const errors = Object.values(error.errors).map(err => err.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation failed',
+        errors: errors
+      });
+    }
+    
+    // Handle duplicate key error
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists with this email'
+      });
+    }
+    
     res.status(400).json({
       success: false,
       message: error.message

@@ -15,8 +15,15 @@ export const authService = {
     department: string;
     phone?: string;
   }): Promise<AuthResponse> {
-    const response = await api.post('/auth/register', userData);
-    return response.data;
+    try {
+      console.log('Attempting registration with:', { ...userData, password: '[HIDDEN]' });
+      const response = await api.post('/auth/register', userData);
+      console.log('Registration response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Registration service error:', error);
+      throw error;
+    }
   },
 
   async getProfile(): Promise<{ success: boolean; user: User }> {
